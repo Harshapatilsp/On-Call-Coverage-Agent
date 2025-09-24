@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>OnCall Notification - New Case</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; background:#f5f7fa; }
+    h1 { margin-top:0; }
+    form { background:#fff; padding:1.25rem 1.5rem; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.08); max-width:480px; }
+    label { display:block; font-weight:600; margin-top:1rem; }
+    input[type=text] { width:100%; padding:0.6rem 0.65rem; border:1px solid #ccd3dc; border-radius:6px; font-size:0.95rem; }
+    button { margin-top:1.25rem; background:#2563eb; color:#fff; border:none; padding:0.75rem 1.25rem; border-radius:6px; font-size:0.95rem; cursor:pointer; }
+    button:hover { background:#1d4ed8; }
+    .result { margin-top:2rem; white-space:pre-wrap; font-family:Consolas,monospace; background:#1e293b; color:#e2e8f0; padding:1rem; border-radius:8px; max-width:680px; }
+    .status { margin-top:1rem; font-size:0.9rem; }
+    footer { margin-top:3rem; font-size:0.75rem; color:#556; }
+  </style>
+</head>
+<body>
+  <h1>Submit New Case</h1>
+  <p>Trigger an on-call notification by submitting a queue name and case ID.</p>
+  <form id="caseForm">
+    <label>Queue Name
+      <input type="text" id="queueName" value="CHD India" required />
+    </label>
+    <label>Case ID
+      <input type="text" id="caseId" value="CASE12345" required />
+    </label>
+    <button type="submit">Send Notification</button>
+    <div class="status" id="status"></div>
+  </form>
+  <div class="result" id="result" hidden></div>
+  <footer>Demo UI - Do not use in production without authentication & CSRF protection.</footer>
+
+  <script>
+    const form = document.getElementById('caseForm');
+    const resultEl = document.getElementById('result');
+    const statusEl = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      resultEl.hidden = true;
+      statusEl.textContent = 'Sending...';
+      const payload = {
+        queueName: document.getElementById('queueName').value.trim(),
+        caseId: document.getElementById('caseId').value.trim()
+      };
+      try {
+        const resp = await fetch('/new-case', {
+          method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        statusEl.textContent = 'Completed with status ' + resp.status;
+        resultEl.textContent = JSON.stringify(data, null, 2);
+        resultEl.hidden = false;
+      } catch (err) {
+        statusEl.textContent = 'Error: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

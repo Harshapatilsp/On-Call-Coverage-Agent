@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Ram",
+    "shift": "09:00-17:00",
+    "weekend": true,
+    "email": "PII",
+    "phone": "PII"
+  },
+  {
+    "name": "Sham",
+    "shift": "17:00-01:00",
+    "weekend": false,
+    "email": "PII",
+    "phone": "+PII"
+  }
+]
